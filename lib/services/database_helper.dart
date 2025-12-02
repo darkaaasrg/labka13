@@ -1,8 +1,6 @@
-// lib/services/database_helper.dart
-
 import 'package:sqflite/sqflite.dart';
 import 'package:path/path.dart';
-import '../models/note.dart'; // ВАЖЛИВО: Правильний відносний імпорт
+import '../models/note.dart';
 
 class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
@@ -29,7 +27,6 @@ class DatabaseHelper {
   }
 
   Future _onCreate(Database db, int version) async {
-    // Створення таблиці notes
     await db.execute('''
       CREATE TABLE notes(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -39,7 +36,6 @@ class DatabaseHelper {
     ''');
   }
 
-  // --- C - CREATE (Створення/Збереження) ---
   Future<Note> insertNote(Note note) async {
     final db = await database;
     final id = await db.insert('notes', note.toMap());
@@ -50,14 +46,11 @@ class DatabaseHelper {
     );
   }
 
-  // --- R - READ (Отримання) ---
   Future<List<Note>> getNotes() async {
     final db = await database;
-
-    // Сортування по 'creationDate' DESC для LIFO (остання нотатка зверху)
     final List<Map<String, dynamic>> maps = await db.query(
       'notes',
-      orderBy: 'creationDate DESC',
+      orderBy: 'creationDate DESC', // LIFO
     );
 
     return List.generate(maps.length, (i) {
@@ -65,7 +58,6 @@ class DatabaseHelper {
     });
   }
 
-  // --- D - DELETE (Видалення) ---
   Future<int> deleteNote(int id) async {
     final db = await database;
     return await db.delete(

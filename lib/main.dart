@@ -66,7 +66,7 @@ class _NoteListScreenState extends State<NoteListScreen> {
     if (_formKey.currentState!.validate()) {
       final newNote = Note(
         text: _noteController.text.trim(),
-        creationDate: DateTime.now(),
+        creationDate: DateTime.now().toUtc(),
       );
 
       await _dbHelper.insertNote(newNote);
@@ -157,6 +157,8 @@ class _NoteListScreenState extends State<NoteListScreen> {
               itemBuilder: (context, index) {
                 final note = _notes[index];
 
+                final displayedTime = note.creationDate.toLocal().add(const Duration(hours: 2));
+
                 return Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 4.0),
                   child: Card(
@@ -175,9 +177,22 @@ class _NoteListScreenState extends State<NoteListScreen> {
                           color: Colors.black87,
                         ),
                       ),
+
                       subtitle: Text(
-                        '${note.creationDate.day.toString().padLeft(2, '0')}.${note.creationDate.month.toString().padLeft(2, '0')}.${note.creationDate.year}, ${note.creationDate.hour.toString().padLeft(2, '0')}:${note.creationDate.minute.toString().padLeft(2, '0')}',
+                        '${displayedTime.day.toString().padLeft(2, '0')}.${displayedTime.month.toString().padLeft(2, '0')}.${displayedTime.year}, ${displayedTime.hour.toString().padLeft(2, '0')}:${displayedTime.minute.toString().padLeft(2, '0')}',
                         style: TextStyle(color: Colors.grey[600], fontSize: 12),
+                      ),
+
+                      trailing: IconButton(
+                        icon: const Icon(
+                          Icons.delete_outline,
+                          color: Colors.deepPurple,
+                        ),
+                        onPressed: () {
+                          if (note.id != null) {
+                            _deleteNote(note.id!, note.text);
+                          }
+                        },
                       ),
                     ),
                   ),
